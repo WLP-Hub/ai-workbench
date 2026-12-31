@@ -1,0 +1,1 @@
+"""Run / audit persistence boundary (P1/P2)."""

@@ -1,0 +1,37 @@
+[project]
+name = "workbench-backend"
+version = "0.1.0"
+description = "AI Workbench control-plane skeleton (option C)."
+requires-python = ">=3.12"
+dependencies = [
+  "fastapi>=0.115,<1",
+  "uvicorn[standard]>=0.30,<1",
+  "pydantic-settings>=2.4,<3",
+  "httpx>=0.27,<1",
+  "litellm>=1.116.0",
+  "langgraph>=1.3.6",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0,<9", "ruff>=0.6,<1"]
+# Future phases: install explicitly when implementing orchestration / gateway.
+#   uv add langgraph
+#   uv add litellm
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[[tool.uv.index]]
+url = "https://pypi.tuna.tsinghua.edu.cn/simple"
+default = true
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/workbench"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"

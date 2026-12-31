@@ -1,0 +1,23 @@
+# Model gateway configuration.
+# Local api_base is taken from WORKBENCH_OLLAMA_BASE_URL (env overrides this file),
+# so the same file works on the host and inside Docker (host.docker.internal).
+local:
+  api_base: http://127.0.0.1:11434
+  # qwen3 等思考模型默认关闭 thinking，避免推理消耗全部 token；需要深度推理时改 true。
+  think: false
+
+# Ordered fallback chains: first model is preferred, next ones are fallbacks.
+groups:
+  default: [qwen3:8b, qwen3:4b]
+  supervisor: [qwen3:8b, qwen3:4b]
+  fast: [qwen3:4b]
+  coder: [qwen2.5-coder:7b, qwen3:8b]
+  writer: [qwen3:8b, qwen3:4b]
+
+# Optional cloud providers. api_key_env names an environment variable; never put keys here.
+# Example:
+# cloud:
+#   - name: gpt-4o-mini
+#     model: openai/gpt-4o-mini
+#     api_key_env: OPENAI_API_KEY
+cloud: []

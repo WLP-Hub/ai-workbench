@@ -1,0 +1,16 @@
+# Example gateway configuration only. The skeleton backend does not load this file.
+model_list:
+  - model_name: local-fast
+    litellm_params:
+      model: ollama/qwen3:8b-fast
+      api_base: http://127.0.0.1:11434
+  - model_name: local-coder
+    litellm_params:
+      model: ollama/qwen2.5-coder:7b
+      api_base: http://127.0.0.1:11434
+
+router_settings:
+  fallbacks: []
+
+litellm_settings:
+  drop_params: true

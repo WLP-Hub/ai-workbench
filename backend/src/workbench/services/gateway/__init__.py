@@ -1,0 +1,1 @@
+"""LiteLLM model gateway boundary (P1/P3)."""

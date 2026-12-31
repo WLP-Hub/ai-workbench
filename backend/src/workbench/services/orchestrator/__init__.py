@@ -1,0 +1,1 @@
+"""LangGraph supervisor orchestration boundary (P2)."""

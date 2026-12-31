@@ -1,0 +1,26 @@
+services:
+  workbench:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        BASE_IMAGE: ${BASE_IMAGE:-python:3.13-slim}
+        UV_INDEX: ${UV_INDEX:-https://pypi.tuna.tsinghua.edu.cn/simple}
+    image: ai-workbench:0.1.0
+    container_name: ai-workbench
+    ports:
+      - "127.0.0.1:${WORKBENCH_PORT:-8080}:8000"
+    environment:
+      WORKBENCH_OLLAMA_BASE_URL: ${WORKBENCH_OLLAMA_BASE_URL:-http://host.docker.internal:11434}
+      WORKBENCH_AUTH_TOKEN: ${WORKBENCH_AUTH_TOKEN:-}
+      WORKBENCH_TOOL_ALLOWED_HOSTS: ${WORKBENCH_TOOL_ALLOWED_HOSTS:-["api.github.com"]}
+      WORKBENCH_LOG_LEVEL: ${WORKBENCH_LOG_LEVEL:-INFO}
+    volumes:
+      - workbench-data:/app/data
+      - ./config/gateway.yaml:/app/config/gateway.yaml:ro
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    restart: unless-stopped
+
+volumes:
+  workbench-data:

@@ -1,0 +1,1 @@
+"""Service boundaries. Implementations are deferred to later phases."""

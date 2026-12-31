@@ -1,0 +1,16 @@
+.git
+.gitignore
+.env
+**/.venv
+**/node_modules
+**/__pycache__
+**/*.py[cod]
+**/.pytest_cache
+**/.pytest_tmp
+**/.ruff_cache
+data/*.db
+data/*.db-*
+docs
+*.md
+*.log
+.DS_Store

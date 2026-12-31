@@ -1,0 +1,1 @@
+"""MCP / OpenAPI / custom tool integration boundary (P3)."""
