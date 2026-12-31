@@ -6,6 +6,7 @@ Ollama 提供本地推理，工作台提供控制面（模型管理、模型网�
 - 版本：0.1.0（P1+P2+P3 已落地）
 - 代码根目录：`ai-workbench/`
 - 运行形态：宿主机开发模式（make）或 Docker 单容器部署（见运维文档）
+- 相关文档：[README](../README.md) · [运维文档](operations.md) · [迭代方案](roadmap.md)
 
 ---
 
@@ -46,13 +47,14 @@ Ollama 提供本地推理，工作台提供控制面（模型管理、模型网�
 
 ```text
 ai-workbench/
+├─ README.md                     # 项目主页（能力概览 / 快速开始 / 文档索引）
 ├─ Makefile / .env.example / .gitignore / .dockerignore
 ├─ config/gateway.yaml          # 模型组回退链、think 开关、云端模型
 ├─ data/                        # SQLite 与 agent_overrides.json（持久化目录）
 ├─ scripts/deploy.sh            # Docker 自愈部署脚本
 ├─ scripts/fetch_image.py       # 宿主机侧镜像下载兜底（断点续传+SHA256 校验+docker load）
 ├─ docker-compose.yml / Dockerfile
-├─ docs/technical.md / docs/operations.md
+├─ docs/                        # technical.md / operations.md / roadmap.md
 ├─ backend/
 │  ├─ pyproject.toml / uv.lock / .python-version
 │  ├─ src/workbench/
@@ -181,6 +183,22 @@ code 包括 `bad_request/not_found/conflict/service_unavailable/upstream_error/b
 | FRONTEND_DIST | frontend/dist | 存在 index.html 时后端托管前端 |
 
 `config/gateway.yaml`：`local.think`（思考开关）、`groups`（有序回退链）、`cloud`（name/model/api_key_env/api_base）。
+完整样例与默认值见项目根 `.env.example`；Docker 注入的关键变量见运维文档 §3。
+
+## 6.1 模型组配置说明（`config/gateway.yaml`）
+
+| 模型组 | 默认回退链 | 使用方 |
+|---|---|---|
+| `default` | qwen3:8b → qwen3:4b | 兜底目标 |
+| `supervisor` | qwen3:8b → qwen3:4b | 指挥 Agent（计划/汇总） |
+| `fast` | qwen3:4b | researcher 调研 Worker、轻量对话 |
+| `coder` | qwen2.5-coder:7b → qwen3:8b | coder 编码 Worker |
+| `writer` | qwen3:8b → qwen3:4b | writer 写作 Worker |
+
+- 回退语义：组内按序尝试，首个失败自动切下一个（litellm.Router 负责超时与重试）。
+- `local.think: false`：qwen3 等思考模型默认关闭 thinking，避免推理 token 耗尽预算；深度推理可改 `true`。
+- `cloud`：可选云端条目，`api_key_env` 指向环境变量名，**密钥永不写入配置文件**。
+- 本地 `api_base` 以 `WORKBENCH_OLLAMA_BASE_URL` 为准（env 优先），同一份配置可在宿主机与容器通用。
 
 ## 7. 安全模型
 
@@ -208,3 +226,41 @@ make check                              # pytest + tsc + vite build
 - `fast` 组聊天返回正常内容（think:false，29 completion tokens）。
 - 完整运行「Mac mini 本地大模型优势简报」：6 Worker 全部完成，汇总成稿，8224 tokens，status=succeeded。
 - 大模型护栏：qwen3:8b 驻留时加载 qwen2.5-coder:7b 被 409 拦截；卸载后显存释放。
+- Docker 部署：单容器 healthy（127.0.0.1:8080），容器内访问宿主机 Ollama、前端托管、网关聊天、
+  持久化（注册工具→重启容器→数据仍在）、容器内 GitHub HTTP 工具返回 200 均验证通过。
+
+## 9. 部署拓扑与持久化
+
+```text
+宿主机 macOS（Mac mini M4）
+├─ Ollama（launchd: com.wlp.ollama 或桌面 App）── 127.0.0.1:11434
+├─ Docker Desktop
+│  └─ 容器 ai-workbench（127.0.0.1:8080 → 8000）
+│     ├─ /app/data            ← 命名卷 workbench-data（SQLite / 角色覆盖）
+│     └─ /app/config/gateway.yaml ← 只读 bind mount（改后需重启容器）
+└─ 数据卷 workbench-data（持久化，重建容器不丢）
+```
+
+| 数据 | 位置（容器内） | 持久化方式 | 说明 |
+|---|---|---|---|
+| SQLite（审计/运行/事件/工具/用量） | `/app/data/workbench.db` | 命名卷 `workbench-data` | 重建容器不丢 |
+| 角色编辑覆盖 | `/app/data/agent_overrides.json` | 命名卷 | 前端 Agent 管理页写入 |
+| 网关配置 | `/app/config/gateway.yaml` | 只读 bind mount | 宿主机文件即真相源 |
+| Ollama 模型库 | 宿主机 `~/.ollama` | 宿主机 | 不在容器内，重建不丢 |
+
+- 容器以 `host.docker.internal:host-gateway`（compose `extra_hosts`）访问宿主机 Ollama。
+- 端口仅绑定 `127.0.0.1`；对外暴露须自行加 TLS 反向代理（规划见 roadmap M4）。
+- 镜像构建：前端由 `deploy.sh` 在宿主机构建（`frontend/dist`），后端单阶段 `python:3.13-slim`；
+  受限网络下基础镜像三级回退，详见运维文档 §3。
+
+## 10. 前端页面一览
+
+| 页面 | 路由/入口（侧栏） | 核心功能 |
+|---|---|---|
+| 总览 Dashboard | 总览 | 服务/模型/运行/用量/网关聚合状态实时展示 |
+| 任务中心 Tasks | 任务中心 | 提交目标 → 实时轨迹（SSE）→ 审批横幅 → 成稿结果 |
+| 运行轨迹 Runs | 运行轨迹 | 多 Agent 运行记录、审计与回放 |
+| Agent 管理 Agents | Agent 管理 | 4 类角色：模型组、系统提示词、启用开关（热生效并持久化） |
+| 模型管理 Models | 模型管理 | 服务状态卡+启停、模型表格、拉取进度条、加载/卸载、删除二次确认、审计列表 |
+| 集成管理 Integrations | 集成管理 | HTTP 工具注册/删除/试运行、主机白名单说明 |
+| 令牌门 | 全局 | 启用鉴权后首次访问输入令牌（sessionStorage） |

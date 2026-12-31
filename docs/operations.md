@@ -3,6 +3,10 @@
 适用版本 0.1.0。两种运行形态：**宿主机开发模式**（make）与 **Docker 部署模式**（推荐常驻）。
 Ollama 始终运行在宿主机（launchd 或桌面 App），容器经 `host.docker.internal:11434` 访问。
 
+相关文档：[README](../README.md) · [技术文档](technical.md) · [迭代方案](roadmap.md)
+
+---
+
 ---
 
 ## 1. 快速开始
@@ -132,3 +136,44 @@ git pull                         # 或更新代码
 - MCP 协议运行时未内置（P3 预留接口），外部集成当前为注册式 HTTP 工具 + OpenAPI 手工注册。
 - 云端模型回退需在 `config/gateway.yaml` 配置 cloud 条目并注入对应 env Key。
 - 前端运行结果为 Markdown 纯文本展示（未引入渲染库）。
+- 容器内服务级启停将在 M1 通过宿主机 host-agent 补齐；备份自动化脚本与 CI 在 M6 规划（见 roadmap）。
+
+## 8. 常用命令速查
+
+```bash
+# 部署与容器生命周期
+./scripts/deploy.sh [--rebuild] [--down] [--logs]   # 或 make deploy / make deploy-down
+docker compose ps                                    # 容器状态（healthy 为准）
+docker compose logs -f workbench                     # 实时日志
+docker compose restart workbench                     # 改 gateway.yaml 后使其生效
+
+# 健康与状态
+curl -fsS http://127.0.0.1:8080/api/health
+curl -fsS http://127.0.0.1:8080/api/dashboard
+curl -fsS http://127.0.0.1:8080/api/models/service
+curl -fsS http://127.0.0.1:8080/api/models/resident
+
+# 宿主机 Ollama（launchd）
+launchctl print gui/$(id -u)/com.wlp.ollama          # 任务状态（pid / last exit code）
+launchctl kickstart -k gui/$(id -u)/com.wlp.ollama   # 重启
+launchctl bootout gui/$(id -u)/com.wlp.ollama        # 停止（KeepAlive 需先 bootout）
+lsof -nP -iTCP:11434 -sTCP:LISTEN                    # 查看端口占用者
+curl -s http://127.0.0.1:11434/api/ps                # 驻留模型
+
+# 开发回归
+make check                                           # pytest + tsc + vite build
+```
+
+## 9. 关键文件与路径
+
+| 项 | 路径 |
+|---|---|
+| 项目根 | `ai-workbench/` |
+| SQLite（审计/运行/事件/工具/用量） | 宿主机 `data/workbench.db`；容器内 `/app/data/workbench.db`（卷 `workbench-data`） |
+| 角色编辑覆盖 | `data/agent_overrides.json`（同卷持久化） |
+| 网关配置（容器只读挂载） | `config/gateway.yaml` |
+| 环境变量 | 项目根 `.env`（不入库；样例 `.env.example`） |
+| 部署脚本日志 | `deploy.log`（不入库） |
+| Ollama 服务日志 | `~/Library/Logs/ollama-serve.log` |
+| Ollama launchd plist | `~/Library/LaunchAgents/com.wlp.ollama.plist` |
+| Ollama 模型库 | `~/.ollama/models`（宿主机，不入容器） |

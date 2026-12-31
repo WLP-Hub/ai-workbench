@@ -3,6 +3,8 @@
 > 基线：P1–P3 已交付（模型管理、LiteLLM 网关、LangGraph 指挥编排、工具注册表、SQLite 存储、Bearer 鉴权、前端 6 页、Docker 持久化部署）。
 > 本文档规划 M1–M6 六个里程碑，按「先稳、再通、后强」排序；每个里程碑独立可交付、可验收。
 > 环境约束：Mac mini M4 / 16GB 统一内存，Ollama 宿主机运行，工作台单容器部署。
+>
+> 相关文档：[README](../README.md) · [技术文档](technical.md) · [运维文档](operations.md)
 
 ---
 

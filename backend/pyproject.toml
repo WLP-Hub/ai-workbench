@@ -1,7 +1,7 @@
 [project]
 name = "workbench-backend"
 version = "0.1.0"
-description = "AI Workbench control-plane skeleton (option C)."
+description = "AI Workbench control plane: Ollama model management, LiteLLM gateway, LangGraph supervisor orchestration, tool registry."
 requires-python = ">=3.12"
 dependencies = [
   "fastapi>=0.115,<1",
@@ -14,9 +14,6 @@ dependencies = [
 
 [project.optional-dependencies]
 dev = ["pytest>=8.0,<9", "ruff>=0.6,<1"]
-# Future phases: install explicitly when implementing orchestration / gateway.
-#   uv add langgraph
-#   uv add litellm
 
 [build-system]
 requires = ["hatchling"]

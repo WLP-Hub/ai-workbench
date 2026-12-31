@@ -7,7 +7,7 @@ export interface NavItem {
 }
 
 export const NAV_ITEMS: NavItem[] = [
-  { key: 'dashboard', label: '总览', description: '系统状态与骨架入口。' },
+  { key: 'dashboard', label: '总览', description: '服务、模型驻留、运行与用量摘要。' },
   { key: 'tasks', label: '任务中心', description: '指挥 Agent 的任务拆解、派工与进度。' },
   { key: 'agents', label: 'Agent 管理', description: '指挥 Agent 与专业 Worker 的配置。' },
   { key: 'models', label: '模型管理', description: 'Ollama 服务与本地模型生命周期。' },
