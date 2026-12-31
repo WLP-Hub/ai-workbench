@@ -131,7 +131,7 @@ ai-workbench/
 │  │  ├─ api/               # router / deps / routes
 │  │  ├─ schemas/           # Pydantic 模型
 │  │  └─ services/          # models / gateway / orchestrator / integrations / storage
-│  └─ tests/                # 44 用例
+│  └─ tests/                # 46 用例
 ├─ frontend/                # React + TS + Vite（6 页）
 ├─ config/gateway.yaml      # 模型组回退链、think 开关、云端模型
 ├─ docs/                    # technical / operations / roadmap
@@ -144,7 +144,7 @@ ai-workbench/
 
 ## 测试与验证
 
-- 后端 **44 用例**全绿（模型管理/网关/编排/工具/鉴权/API 错误结构），`ruff` 通过
+- 后端 **46 用例**全绿（模型管理/网关/编排/工具/鉴权/API 错误结构），`ruff` 通过
 - 前端 `tsc --noEmit` + `vite build` 通过
 - 真机冒烟（Mac mini M4 16GB）：网关聊天正常；完整多 Agent 运行「Mac mini 本地大模型优势简报」6 个 Worker 全部完成并汇总成稿（8224 tokens）；大模型护栏 409 拦截验证通过
 - Docker 持久化验证：注册工具 → `docker restart` → 数据仍在

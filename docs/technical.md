@@ -68,7 +68,7 @@ ai-workbench/
 │  │     ├─ orchestrator/       # roles / engine / graph(LangGraph) / service / agents
 │  │     ├─ integrations/registry.py
 │  │     └─ storage/            # audit / stores(Run/Tool/Usage)
-│  └─ tests/                    # 44 用例：单元 + API + 鉴权 + 编排
+│  └─ tests/                    # 46 用例：单元 + API + 鉴权 + 编排
 └─ frontend/
    ├─ vite.config.ts            # /api 代理 127.0.0.1:8000
    └─ src/
@@ -93,7 +93,7 @@ SSE（EventSource 无法带 header）可用 `?token=<token>`。未设置则免�
 | 方法 | 路径 | 说明 |
 |---|---|---|
 | GET | `/models/service` | 服务状态：api_online/version/ownership(launchd\|external\|none)/conflict/launchd 详情 |
-| POST | `/models/service/start` `/stop` `/restart` | launchd 启停重启；外部占用→409；容器内→400 |
+| POST | `/models/service/start` `/stop` `/restart` | launchd 启停重启（restart 优先 `kickstart -k` 原地重启，未加载时 bootstrap）；外部占用→409；容器内→400 |
 | GET | `/models` | 模型清单（大小/参数/量化/驻留/大模型/嵌入标记） |
 | GET | `/models/resident` | Ollama `/api/ps` 原始驻留信息 |
 | POST | `/models/load` | `{name, keep_alive?}`；大模型护栏冲突→409 |
@@ -217,7 +217,7 @@ make frontend                           # http://127.0.0.1:5173
 make check                              # pytest + tsc + vite build
 ```
 
-测试覆盖（44 用例）：模型管理（所有权/护栏/生命周期/拉取/SSE）、网关（回退链/预算/用量）、
+测试覆盖（46 用例）：模型管理（所有权/护栏/生命周期/拉取/SSE）、网关（回退链/预算/用量）、
 编排（计划解析/降级/依赖波次/工具轮/审批拒绝/运行成败/取消）、工具（白名单/AST 安全/审批）、
 鉴权（401/Bearer/query token/公开路径）、API 错误结构。
 测试使用 Fake Ollama/launchd/gateway，不依赖真实模型；`--basetemp` 指向项目内目录。

@@ -77,8 +77,14 @@ class LaunchdAdapter:
             # Idempotent: already-loaded is fine; verify via job state.
             state = await self.job_state()
             if not state["loaded"]:
+                hint = (
+                    "。code=5 常见于从后台/SSH 等非 GUI 会话调用，请在用户终端执行："
+                    f"launchctl bootstrap gui/{os.getuid()} {self.plist_path}"
+                    if code == 5
+                    else ""
+                )
                 raise LaunchdError(
-                    f"launchctl bootstrap 失败（code={code}）：{err.strip() or out.strip()}"
+                    f"launchctl bootstrap 失败（code={code}）：{err.strip() or out.strip()}{hint}"
                 )
 
     async def bootout(self) -> None:

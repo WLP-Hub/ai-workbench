@@ -167,8 +167,12 @@ class ModelManager:
             await self._audit.record("service.restart", status.label, "conflict")
             raise ConflictError(_EXTERNAL_MSG)
         try:
-            await self._launchd.bootout()
-            await self._launchd.bootstrap()
+            if status.launchd.loaded:
+                # In-place restart (kickstart -k): job stays loaded, so no window where the
+                # service is down if a subsequent bootstrap is rejected.
+                await self._launchd.kickstart(restart=True)
+            else:
+                await self._launchd.bootstrap()
             online = await self._wait_api_online()
         except WorkbenchError as exc:
             await self._audit.record("service.restart", status.label, "error",

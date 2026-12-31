@@ -127,6 +127,7 @@ git pull                         # 或更新代码
 | 运行卡在 awaiting_approval | 前端任务中心审批横幅 | 批准/拒绝；超时 300s 自动拒绝 |
 | 拉取失败/网络超时 | `/api/models/pulls/{id}` error | 换镜像源或本地导入；Ollama 拉取走宿主机网络 |
 | 401 unauthorized | 鉴权已启用 | 前端输入令牌；API 带 Bearer；SSE 带 ?token |
+| 重启后 `ownership=none` / `bootstrap 失败 code=5` | 从后台或 SSH 等非 GUI 会话调用 launchctl（工具沙箱同样会被拒） | 在用户自己的终端执行 `launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.wlp.ollama.plist`；或注销重登（plist RunAtLoad 自动加载） |
 | 端口 8080 被占 | deploy.sh 自动探测 | 脚本会改用 8081-8090 并提示；或 `WORKBENCH_PORT=9000 ./scripts/deploy.sh` |
 | 构建拉包超时 | 国内网络 | 脚本默认清华 PyPI + npmmirror；可 `UV_INDEX=… NPM_REGISTRY=… ./scripts/deploy.sh` 覆盖 |
 | 内存压力/换页 | `GET /api/models/resident` | 卸载不用的大模型；降低 worker_concurrency |

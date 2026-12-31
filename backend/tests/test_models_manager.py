@@ -77,6 +77,35 @@ def test_start_bootstraps_when_not_loaded(tmp_path):
     assert "bootstrap" in launchd.actions
 
 
+def test_restart_uses_kickstart_in_place(tmp_path):
+    launchd = FakeLaunchd(loaded=True, pid=4242)
+    manager = make_manager(tmp_path, client=FakeOllamaClient(online=True), launchd=launchd)
+    result = run(manager.restart_service())
+    assert result.ok is True
+    assert launchd.actions == ["kickstart"]
+    assert "bootout" not in launchd.actions
+
+
+def test_restart_bootstraps_when_not_loaded(tmp_path):
+    client = FakeOllamaClient(online=False)
+    launchd = FakeLaunchd(loaded=False, state="not_loaded")
+    manager = make_manager(tmp_path, client=client, launchd=launchd)
+
+    async def scenario():
+        original = launchd.bootstrap
+
+        async def bootstrap_then_online():
+            await original()
+            client.online = True
+
+        launchd.bootstrap = bootstrap_then_online
+        return await manager.restart_service()
+
+    result = run(scenario())
+    assert result.ok is True
+    assert launchd.actions == ["bootstrap"]
+
+
 def test_large_model_guard_blocks_second_resident(tmp_path):
     client = FakeOllamaClient(
         models=[model_entry("qwen3:8b", 5.03), model_entry("qwen2.5-coder:7b", 4.68)],
