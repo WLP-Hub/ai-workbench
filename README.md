@@ -77,7 +77,12 @@ make frontend                           # http://127.0.0.1:5173
 make check                              # pytest + tsc + vite build
 ```
 
-需要 Python 3.13、Node 22、[uv](https://github.com/astral-sh/uv)。
+需要 Python 3.13、Node 22、[uv](https://github.com/astral-sh/uv)。若 8000 被占用，用 `PORT` 统一改端口：
+
+```bash
+make backend PORT=8100      # 后端 8100
+make frontend PORT=8100     # 前端 5173，/api 代理自动指向 8100
+```
 
 ## 配置
 

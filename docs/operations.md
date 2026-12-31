@@ -28,6 +28,8 @@ make frontend    # 127.0.0.1:5173（/api 代理到 8000）
 make check       # 全量测试
 ```
 
+> 8000 被占用时：`make backend PORT=8100` 与 `make frontend PORT=8100`（Vite 代理经 `VITE_API_TARGET` 自动跟随）。
+
 ## 2. 服务所有权与启停边界（重要）
 
 | 场景 | 工作台行为 |
